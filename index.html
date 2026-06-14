@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuum Dump File Converter — Izado Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --izado-blue: #0066cc;
+    --izado-blue-dark: #004999;
+    --izado-blue-light: #3388e0;
+    --izado-navy: #0a1628;
+    --izado-navy-mid: #0d2244;
+    --izado-cyan: #00b4d8;
+    --izado-white: #ffffff;
+    --izado-off-white: #f0f5ff;
+    --izado-grey: #8899bb;
+    --izado-border: rgba(0,102,204,0.18);
+    --izado-card: rgba(255,255,255,0.04);
+    --success: #00d68f;
+    --error: #ff4d6d;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Arial', sans-serif;
+    --radius: 14px;
+    --radius-lg: 22px;
+    --shadow: 0 8px 40px rgba(0,0,0,0.45);
+    --glow: 0 0 40px rgba(0,102,204,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--izado-navy);
+    color: var(--izado-white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── Background geometry ── */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bg-canvas svg { width: 100%; height: 100%; }
+
+  /* ── Header / Nav ── */
+  header {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 40px;
+    position: relative;
+    z-index: 10;
+  }
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-img {
+    height: 38px;
+    filter: brightness(0) invert(1);
+  }
+  .logo-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--izado-border);
+  }
+  .logo-product {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--izado-cyan);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--izado-grey);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--izado-border);
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+
+  /* ── Page nav ── */
+  .page-nav {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 40px 28px;
+    position: relative;
+    z-index: 10;
+  }
+  .nav-link {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--izado-grey);
+    text-decoration: none;
+    padding: 10px 24px;
+    border-radius: 100px;
+    border: 1px solid var(--izado-border);
+    background: var(--izado-card);
+    transition: all 0.25s ease;
+  }
+  .nav-link:hover {
+    color: var(--izado-white);
+    border-color: rgba(0,180,216,0.35);
+  }
+  .nav-link.active {
+    color: var(--izado-white);
+    background: linear-gradient(135deg, var(--izado-blue), var(--izado-blue-light));
+    border-color: transparent;
+    box-shadow: 0 4px 16px rgba(0,102,204,0.35);
+  }
+
+  /* ── Main wrapper ── */
+  main {
+    width: 100%;
+    max-width: 800px;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 20px 0 52px;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--izado-cyan);
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.25);
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--izado-cyan);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--izado-white);
+    margin-bottom: 16px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--izado-blue-light), var(--izado-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 16px;
+    color: var(--izado-grey);
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── Feature pills ── */
+  .feature-strip {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .feature-pill {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--izado-grey);
+    background: var(--izado-card);
+    border: 1px solid var(--izado-border);
+    padding: 7px 16px;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .feature-pill svg { flex-shrink: 0; }
+
+  /* ── Drop zone card ── */
+  .card {
+    background: rgba(13,34,68,0.7);
+    border: 1px solid var(--izado-border);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow), var(--glow);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--izado-blue), var(--izado-cyan), transparent);
+  }
+
+  /* ── Drop zone ── */
+  .drop-zone {
+    border: 2px dashed rgba(0,102,204,0.4);
+    border-radius: var(--radius);
+    padding: 56px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(0,102,204,0.04);
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--izado-cyan);
+    background: rgba(0,180,216,0.06);
+    box-shadow: 0 0 30px rgba(0,180,216,0.1);
+  }
+  .drop-zone input[type=file] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .drop-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, rgba(0,102,204,0.2), rgba(0,180,216,0.1));
+    border: 1px solid rgba(0,180,216,0.25);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+  .drop-zone:hover .drop-icon { transform: translateY(-4px); }
+  .drop-zone-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--izado-white);
+    margin-bottom: 8px;
+  }
+  .drop-zone-sub {
+    font-size: 13px;
+    color: var(--izado-grey);
+    line-height: 1.6;
+  }
+  .drop-zone-sub strong {
+    color: var(--izado-cyan);
+    font-weight: 500;
+  }
+
+  /* ── File preview strip ── */
+  .file-preview {
+    display: none;
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: rgba(0,102,204,0.08);
+    border: 1px solid rgba(0,102,204,0.2);
+    border-radius: var(--radius);
+    align-items: center;
+    gap: 14px;
+  }
+  .file-preview.visible { display: flex; }
+  .file-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--izado-blue), var(--izado-cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .file-meta { flex: 1; min-width: 0; }
+  .file-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--izado-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .file-size {
+    font-size: 12px;
+    color: var(--izado-grey);
+    margin-top: 2px;
+  }
+  .file-clear {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--izado-grey);
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    transition: color 0.2s;
+  }
+  .file-clear:hover { color: var(--error); }
+
+  /* ── Process button ── */
+  .btn-process {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px 28px;
+    background: linear-gradient(135deg, var(--izado-blue), var(--izado-blue-light));
+    color: var(--izado-white);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    letter-spacing: 0.01em;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-process::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--izado-blue-light), var(--izado-cyan));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-process:hover::after { opacity: 1; }
+  .btn-process > * { position: relative; z-index: 1; }
+  .btn-process:active { transform: scale(0.985); }
+  .btn-process:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-process:disabled::after { opacity: 0; }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    display: none;
+    margin-top: 20px;
+  }
+  .progress-wrap.visible { display: block; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--izado-grey);
+    margin-bottom: 8px;
+  }
+  .progress-label span:last-child { color: var(--izado-cyan); font-weight: 600; }
+  .progress-track {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--izado-blue), var(--izado-cyan));
+    border-radius: 100px;
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px rgba(0,180,216,0.5);
+  }
+
+  /* ── Status ── */
+  .status-wrap {
+    display: none;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    align-items: flex-start;
+    gap: 12px;
+    animation: fadeInUp 0.4s ease;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .status-wrap.visible { display: flex; }
+  .status-wrap.success {
+    background: rgba(0,214,143,0.08);
+    border: 1px solid rgba(0,214,143,0.25);
+  }
+  .status-wrap.error {
+    background: rgba(255,77,109,0.08);
+    border: 1px solid rgba(255,77,109,0.25);
+  }
+  .status-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .status-wrap.success .status-icon { background: rgba(0,214,143,0.15); }
+  .status-wrap.error .status-icon { background: rgba(255,77,109,0.15); }
+  .status-body { flex: 1; }
+  .status-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .status-wrap.success .status-title { color: var(--success); }
+  .status-wrap.error .status-title { color: var(--error); }
+  .status-detail {
+    font-size: 12px;
+    color: var(--izado-grey);
+    line-height: 1.5;
+  }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .stats-row.visible { display: grid; }
+  .stat-card {
+    background: rgba(0,102,204,0.08);
+    border: 1px solid var(--izado-border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--izado-white), var(--izado-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--izado-grey);
+    margin-top: 5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── How it works ── */
+  .how-section {
+    margin-top: 52px;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--izado-cyan);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .steps-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .step-card {
+    background: var(--izado-card);
+    border: 1px solid var(--izado-border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .step-card:hover { border-color: rgba(0,180,216,0.35); transform: translateY(-3px); }
+  .step-number {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--izado-blue-light);
+    margin-bottom: 12px;
+  }
+  .step-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    background: rgba(0,102,204,0.12);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--izado-white);
+    margin-bottom: 7px;
+  }
+  .step-desc {
+    font-size: 12px;
+    color: var(--izado-grey);
+    line-height: 1.6;
+  }
+
+  /* ── Footer ── */
+  footer {
+    width: 100%;
+    max-width: 800px;
+    padding: 28px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--izado-border);
+    margin-top: auto;
+    position: relative;
+    z-index: 10;
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .footer-logo {
+    height: 22px;
+    filter: brightness(0) invert(1);
+    opacity: 0.5;
+  }
+  .footer-text {
+    font-size: 12px;
+    color: var(--izado-grey);
+    opacity: 0.8;
+  }
+  .footer-version {
+    font-size: 11px;
+    color: var(--izado-grey);
+    opacity: 0.5;
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    header { padding: 20px; }
+    .page-nav { padding: 4px 20px 24px; gap: 8px; }
+    .nav-link { padding: 9px 18px; font-size: 11px; }
+    .card { padding: 24px 20px; }
+    .steps-row { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-value { font-size: 20px; }
+    footer { flex-direction: column; gap: 10px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background geometric canvas -->
+<div class="bg-canvas">
+  <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="rg1" cx="70%" cy="20%" r="55%">
+        <stop offset="0%" stop-color="#0066cc" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#0a1628" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="rg2" cx="15%" cy="85%" r="50%">
+        <stop offset="0%" stop-color="#00b4d8" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#0a1628" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1400" height="900" fill="#0a1628"/>
+    <rect width="1400" height="900" fill="url(#rg1)"/>
+    <rect width="1400" height="900" fill="url(#rg2)"/>
+    <!-- Grid lines -->
+    <g stroke="#0066cc" stroke-opacity="0.06" stroke-width="1">
+      <line x1="0" y1="150" x2="1400" y2="150"/>
+      <line x1="0" y1="300" x2="1400" y2="300"/>
+      <line x1="0" y1="450" x2="1400" y2="450"/>
+      <line x1="0" y1="600" x2="1400" y2="600"/>
+      <line x1="0" y1="750" x2="1400" y2="750"/>
+      <line x1="200" y1="0" x2="200" y2="900"/>
+      <line x1="400" y1="0" x2="400" y2="900"/>
+      <line x1="600" y1="0" x2="600" y2="900"/>
+      <line x1="800" y1="0" x2="800" y2="900"/>
+      <line x1="1000" y1="0" x2="1000" y2="900"/>
+      <line x1="1200" y1="0" x2="1200" y2="900"/>
+    </g>
+    <!-- Decorative circles -->
+    <circle cx="1120" cy="140" r="180" fill="none" stroke="#0066cc" stroke-opacity="0.07" stroke-width="1"/>
+    <circle cx="1120" cy="140" r="120" fill="none" stroke="#0066cc" stroke-opacity="0.05" stroke-width="1"/>
+    <circle cx="1120" cy="140" r="60" fill="none" stroke="#00b4d8" stroke-opacity="0.08" stroke-width="1"/>
+    <circle cx="200" cy="780" r="160" fill="none" stroke="#00b4d8" stroke-opacity="0.07" stroke-width="1"/>
+    <circle cx="200" cy="780" r="90" fill="none" stroke="#00b4d8" stroke-opacity="0.05" stroke-width="1"/>
+    <!-- Corner accent lines -->
+    <line x1="0" y1="0" x2="120" y2="0" stroke="#0066cc" stroke-opacity="0.3" stroke-width="2"/>
+    <line x1="0" y1="0" x2="0" y2="80" stroke="#0066cc" stroke-opacity="0.3" stroke-width="2"/>
+    <line x1="1400" y1="900" x2="1280" y2="900" stroke="#00b4d8" stroke-opacity="0.3" stroke-width="2"/>
+    <line x1="1400" y1="900" x2="1400" y2="820" stroke="#00b4d8" stroke-opacity="0.3" stroke-width="2"/>
+  </svg>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo-wrap">
+    <img src="https://izado.in/static/img/izado-logo.png" alt="Izado Solutions" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='none'; document.getElementById('logo-text-fallback').style.display='flex'">
+    <div class="logo-divider"></div>
+    <span class="logo-product">BMS Toolkit</span>
+    <div id="logo-text-fallback" style="display:none; align-items:center; gap:8px;">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#0066cc"/><path d="M7 14h14M14 7v14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span style="font-family:var(--font-display); font-weight:700; font-size:15px; color:#fff;">Izado Solutions</span>
+    </div>
+  </div>
+  <div class="header-badge">Building Automation</div>
+</header>
+
+<!-- Page nav -->
+<nav class="page-nav">
+  <a href="index.html" class="nav-link active">Dump Converter</a>
+  <a href="infinity-io-range-generator.html" class="nav-link">Infinity IO Ranges</a>
+</nav>
+
+<!-- Main -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">Continuum BMS · Data Extraction</div>
+    <h1>Dump File<br><span>Converter</span></h1>
+    <p>Extract structured SiteData from Continuum .DMP exports and generate a clean, ready-to-use CSV in seconds.</p>
+    <div class="feature-strip">
+      <div class="feature-pill">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 7l3.5 3.5L11 4" stroke="#00b4d8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Client-side only — no uploads
+      </div>
+      <div class="feature-pill">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 7l3.5 3.5L11 4" stroke="#00b4d8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        36 fields extracted
+      </div>
+      <div class="feature-pill">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 7l3.5 3.5L11 4" stroke="#00b4d8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        CSV-ready output
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload card -->
+  <div class="card">
+
+    <!-- Drop zone -->
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".dmp,.txt">
+      <div class="drop-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <path d="M16 4v16M10 10l6-6 6 6" stroke="#00b4d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 22v2a2 2 0 002 2h16a2 2 0 002-2v-2" stroke="#0066cc" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="drop-zone-title">Drop your .DMP file here</div>
+      <div class="drop-zone-sub">or <strong>click to browse</strong> · Accepts .dmp and .txt</div>
+    </div>
+
+    <!-- File preview -->
+    <div class="file-preview" id="filePreview">
+      <div class="file-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M4 3h8l4 4v10a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="#fff" stroke-width="1.5"/>
+          <path d="M12 3v4h4" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="file-meta">
+        <div class="file-name" id="fileName">—</div>
+        <div class="file-size" id="fileSize">—</div>
+      </div>
+      <button class="file-clear" onclick="clearFile()" title="Remove file">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label">
+        <span id="progressLabel">Processing...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-wrap" id="statusWrap">
+      <div class="status-icon" id="statusIcon"></div>
+      <div class="status-body">
+        <div class="status-title" id="statusTitle"></div>
+        <div class="status-detail" id="statusDetail"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-value" id="statRows">—</div>
+        <div class="stat-label">Objects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statFields">36</div>
+        <div class="stat-label">Fields</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statSize">—</div>
+        <div class="stat-label">Output Size</div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <button class="btn-process" id="btnProcess" onclick="processFile()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M9 2v10M5 8l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 14h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      Generate &amp; Download CSV
+    </button>
+  </div>
+
+  <!-- How it works -->
+  <div class="how-section">
+    <div class="section-label">How it works</div>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M4 5h14M4 11h14M4 17h8" stroke="#0066cc" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="step-title">Upload Dump File</div>
+        <div class="step-desc">Select or drag your Continuum .DMP export. All processing stays on your machine.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="3" width="16" height="16" rx="3" stroke="#0066cc" stroke-width="1.8"/>
+            <path d="M7 11l3 3 5-5" stroke="#00b4d8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step-title">Extract &amp; Parse</div>
+        <div class="step-desc">36 fields including DeviceId, Object, engineering ranges and channel data are extracted.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M11 3v12M7 11l4 4 4-4" stroke="#0066cc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17h14" stroke="#00b4d8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="step-title">Download CSV</div>
+        <div class="step-desc">A structured, Excel-ready CSV downloads instantly — named after your source file.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-left">
+    <img src="https://izado.in/static/img/izado-logo.png" alt="Izado" class="footer-logo" onerror="this.style.display='none'">
+    <span class="footer-text">© 2026 Izado Solutions Pvt Ltd · Building Automation Division</span>
+  </div>
+  <div class="footer-version">v 1.3.0</div>
+</footer>
+
+<script>
+const HEADERS = [
+  'DeviceId','Object','Description','Type','Value','Units','Invert',
+  'CntrlType','IOU Module','Channel','ElecType','ElecScaleTop',
+  'ElecScaleBot','EngScaleTop','EngScaleBot','InstanceId',
+  'NetworkId','InfinetId','EthernetId','Location','Port',
+  'Param1','Param2','Param3','Param4','Param5','Param6',
+  'IPAddress','SubnetMask','DefaultRouter','SerialNum',
+  'VersionNum','DefaultMode','Baud','XdriverFile','LogIntervalSecs'
+];
+
+// Drag & drop
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) setFile(f);
+});
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files[0]) setFile(e.target.files[0]);
+});
+
+function setFile(f) {
+  const prev = document.getElementById('filePreview');
+  document.getElementById('fileName').textContent = f.name;
+  document.getElementById('fileSize').textContent = formatBytes(f.size);
+  prev.classList.add('visible');
+  // store on input
+  const dt = new DataTransfer();
+  dt.items.add(f);
+  document.getElementById('fileInput').files = dt.files;
+  hideStatus();
+}
+
+function clearFile() {
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filePreview').classList.remove('visible');
+  hideStatus();
+  document.getElementById('statsRow').classList.remove('visible');
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+function hideStatus() {
+  document.getElementById('statusWrap').classList.remove('visible','success','error');
+  document.getElementById('progressWrap').classList.remove('visible');
+}
+
+function showProgress(label, pct) {
+  const pw = document.getElementById('progressWrap');
+  pw.classList.add('visible');
+  document.getElementById('progressLabel').textContent = label;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function showStatus(type, title, detail) {
+  const sw = document.getElementById('statusWrap');
+  sw.className = 'status-wrap visible ' + type;
+  document.getElementById('statusTitle').textContent = title;
+  document.getElementById('statusDetail').textContent = detail;
+  const iconEl = document.getElementById('statusIcon');
+  if (type === 'success') {
+    iconEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9l4.5 4.5L15 5" stroke="#00d68f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  } else {
+    iconEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 5v5M9 13h.01" stroke="#ff4d6d" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+  }
+}
+
+function processFile() {
+  const file = document.getElementById('fileInput').files[0];
+  if (!file) {
+    showStatus('error', 'No file selected', 'Please upload a .DMP or .TXT file before proceeding.');
+    return;
+  }
+
+  const btn = document.getElementById('btnProcess');
+  btn.disabled = true;
+  hideStatus();
+  document.getElementById('statsRow').classList.remove('visible');
+  showProgress('Reading file...', 15);
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    showProgress('Parsing objects...', 45);
+
+    setTimeout(() => {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/);
+      const rows = [];
+      let current = {};
+
+      lines.forEach(line => {
+        const match = line.match(/^\s*([A-Za-z0-9]+)\s*:\s*(.*)$/);
+        if (match) {
+          const key = match[1].trim();
+          const val = match[2].trim();
+          if (key === 'Object') {
+            if (Object.keys(current).length > 0) rows.push(current);
+            current = {};
+          }
+          current[key] = val;
+        }
+      });
+      if (Object.keys(current).length > 0) rows.push(current);
+
+      showProgress('Building CSV...', 75);
+
+      setTimeout(() => {
+        let csv = HEADERS.join(',') + '\n';
+        rows.forEach(r => {
+          const row = [
+            r.DeviceId||'', r.Object||'', r.Description||'', r.Type||'',
+            r.Value||'', r.Units||'', r.Invert||'', r.CntrlType||'',
+            r.IOU||'', r.Channel||'', r.ElecType||'', r.ElecScaleTop||'',
+            r.ElecScaleBot||'', r.EngScaleTop||'', r.EngScaleBot||'',
+            r.InstanceId||'', r.NetworkId||'', r.InfinetId||'',
+            r.EthernetId||'', r.Location||'', r.Port||'',
+            r.Param1||'', r.Param2||'', r.Param3||'', r.Param4||'',
+            r.Param5||'', r.Param6||'', r.IPAddress||'', r.SubnetMask||'',
+            r.DefaultRouter||'', r.SerialNum||'', r.VersionNum||'',
+            r.DefaultMode||'', r.Baud||'', r.XdriverFile||'',
+            r.LogIntervalSecs||''
+          ];
+          csv += row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',') + '\n';
+        });
+
+        showProgress('Preparing download...', 95);
+
+        setTimeout(() => {
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = file.name.replace(/\.[^/.]+$/, '') + '_SiteData.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showProgress('Complete', 100);
+          const csvSize = new Blob([csv]).size;
+
+          document.getElementById('statRows').textContent = rows.length.toLocaleString();
+          document.getElementById('statSize').textContent = formatBytes(csvSize);
+          document.getElementById('statsRow').classList.add('visible');
+
+          setTimeout(() => {
+            document.getElementById('progressWrap').classList.remove('visible');
+            showStatus('success',
+              'Export complete — ' + rows.length + ' objects extracted',
+              'CSV saved as: ' + file.name.replace(/\.[^/.]+$/, '') + '_SiteData.csv'
+            );
+            btn.disabled = false;
+          }, 500);
+        }, 250);
+      }, 300);
+    }, 200);
+  };
+
+  reader.onerror = () => {
+    showStatus('error', 'File read failed', 'The file could not be read. Please check it is a valid .DMP text file.');
+    document.getElementById('progressWrap').classList.remove('visible');
+    btn.disabled = false;
+  };
+
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>
